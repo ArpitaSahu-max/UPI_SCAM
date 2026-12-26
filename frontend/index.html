@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruko: check before you pay</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+:root{
+  --bg:#eef1f8;
+  --card:#ffffff;
+  --card-alt:#f4f6fc;
+  --ink:#17205a;
+  --muted:#4b5575;
+  --border:#17205a;
+  --subtle-border:#d4daf0;
+  --shadow:#aab3d6;
+  --red:#b81219;
+  --red-soft:#fde8e9;
+  --yellow:#ffc400;
+  --yellow-ink:#17205a;
+  --yellow-soft:#fff7d6;
+  --green:#15803d;
+  --green-soft:#e7f6ec;
+  --grey:#4b5575;
+  --slider-bg:#d9def0;
+  --bubble:#e9eefc;
+  --quote-bg:#fff8e7;
+  --quote-bar:#e09f00;
+  --bar-track:#dfe5f5;
+  --main-bg:#17205a;
+  --main-ink:#ffffff;
+  --main-shadow:#080d2e;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0d1326;
+  --card:#161f3d;
+  --card-alt:#1e294d;
+  --ink:#f1f5ff;
+  --muted:#a6b2d6;
+  --border:#475896;
+  --subtle-border:#2c3a69;
+  --shadow:#070a14;
+  --red:#e0313a;
+  --red-soft:#3d161b;
+  --yellow:#ffca1a;
+  --yellow-ink:#17205a;
+  --yellow-soft:#382e10;
+  --green:#22c55e;
+  --green-soft:#123322;
+  --grey:#64749c;
+  --slider-bg:#243059;
+  --bubble:#1f2c56;
+  --quote-bg:#242038;
+  --quote-bar:#ffca1a;
+  --bar-track:#263259;
+  --main-bg:#3c52c4;
+  --main-ink:#ffffff;
+  --main-shadow:#182466;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Mukta,system-ui,sans-serif;transition:background .2s,color .2s}
+main{max-width:480px;margin:auto;min-height:100vh;padding:calc(12px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;overflow-x:hidden;perspective:900px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.header-actions{display:flex;gap:8px;align-items:center}
+h1{font-size:32px;line-height:1.2;font-weight:800;margin:6px 0}
+h2{font-size:20px;font-weight:800;margin-bottom:8px}
+button,.btn{font:600 19px Mukta,system-ui,sans-serif;min-height:58px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--ink);padding:10px 16px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;transition:transform .12s,background .2s,color .2s}
+header button{width:auto;min-height:42px;font-size:16px;padding:6px 12px;border-radius:12px}
+#themeBtn{min-width:44px;padding:6px 10px}
+.big{justify-content:flex-start;min-height:84px;text-align:left}
+.big i{font-size:32px;font-style:normal}
+.main{background:var(--main-bg);border-color:var(--main-bg);color:var(--main-ink)}
+.alert{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:4px solid var(--yellow);outline-offset:2px}
+textarea,input[type="tel"]{width:100%;font:inherit;padding:13px 14px;border:2px solid var(--border);border-radius:14px;background:var(--card);color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+label.field-label{display:block;font-weight:700;font-size:17px;margin-bottom:4px}
+.field-hint{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.err{color:var(--red);font-weight:600;min-height:22px;font-size:16px}
+.sign{margin:0 -18px;padding:24px 18px;text-align:center}
+.sign b{display:block;font-size:32px;font-weight:800;line-height:1.25}
+.shape{width:96px;height:96px;margin:0 auto 10px;display:grid;place-items:center;font-size:54px;font-weight:800;background:#fff}
+.red{background:var(--red);color:#fff}.red .shape{color:var(--red);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.yellow{background:var(--yellow);color:var(--yellow-ink)}.yellow .shape{color:var(--yellow-ink);clip-path:polygon(50% 0,100% 100%,0 100%);align-items:end;padding-bottom:6px}
+.none{background:var(--grey);color:#fff}.none .shape{color:var(--grey);border-radius:50%}
+.box{background:var(--card);border:1px solid var(--subtle-border);border-radius:16px;padding:15px 18px;overflow-wrap:anywhere}
+.amt{font-size:40px;font-weight:800;line-height:1.15;margin:4px 0}
+ul,ol{padding-left:22px}li{margin:6px 0}
+small{font-size:14px;color:var(--muted)}
+.enter{animation:page .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes page{from{opacity:0;transform:translateX(40px) rotateY(-8deg)}}
+.welcome{flex:1;display:flex;flex-direction:column;justify-content:space-between;text-align:center;gap:20px;padding-top:18px}
+.warn{align-self:center;background:var(--yellow);color:var(--yellow-ink);border-radius:99px;padding:6px 20px;font-weight:800}
+.shield{width:130px;height:150px;margin:0 auto 22px;display:grid;place-items:center;font-size:64px;color:#fff;background:linear-gradient(160deg,#3f55c9,#17205a);clip-path:polygon(50% 0,100% 16%,94% 70%,50% 100%,6% 70%,0 16%)}
+.welcome h1{font-size:32px}
+.slide{position:relative}
+.slide span{position:absolute;inset:0;display:grid;place-items:center;padding-left:56px;font-weight:600;pointer-events:none}
+.slide input{-webkit-appearance:none;appearance:none;width:100%;height:68px;border-radius:99px;background:var(--slider-bg);padding:0 6px;margin:0}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--main-bg) center/100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath d='M22 17l12 11-12 11' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E")}
+.slide input::-moz-range-thumb{width:56px;height:56px;border-radius:50%;border:0;background:var(--main-bg)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tiles .big{flex-direction:column;justify-content:center;text-align:center;min-height:146px;line-height:1.25;box-shadow:0 8px 0 var(--shadow);transition:transform .15s,box-shadow .15s}
+.tiles .main{box-shadow:0 8px 0 var(--main-shadow)}
+.tiles .alert{box-shadow:0 8px 0 #700a0f}
+.tiles .big i{font-size:44px}
+.enter .tiles .big{animation:pop .55s cubic-bezier(.2,1.5,.4,1) backwards}
+.enter .tiles .big:nth-child(2){animation-delay:.08s}
+.enter .tiles .big:nth-child(3){animation-delay:.16s}
+.enter .tiles .big:nth-child(4){animation-delay:.24s}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotateX(60deg)}}
+.tiles .big:active,.tiles .big.picked{transform:translateY(7px) scale(.95);box-shadow:0 1px 0 var(--main-shadow)}
+.shield,.enter .shape{animation:pop .65s cubic-bezier(.2,1.5,.4,1) backwards}
+
+/* Risk Bar Graph */
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.meter-score{font-size:28px;font-weight:800}
+.meter-pill{font-size:13px;font-weight:800;text-transform:uppercase;padding:3px 10px;border-radius:99px;letter-spacing:.03em}
+.pill-high{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+.pill-medium{background:var(--yellow-soft);color:#9a6b00;border:1px solid #d49b00}
+html[data-theme="dark"] .pill-medium{color:var(--yellow)}
+.pill-low{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+.bar-track{position:relative;height:20px;border-radius:99px;background:var(--bar-track);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1);width:0}
+.fill-high{background:linear-gradient(90deg,#e0313a,#b81219)}
+.fill-medium{background:linear-gradient(90deg,#ffda47,#e09f00)}
+.fill-low{background:linear-gradient(90deg,#22c55e,#15803d)}
+.meter-ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.breakdown{margin-top:14px;display:flex;flex-direction:column;gap:9px;padding-top:12px;border-top:1px dashed var(--subtle-border)}
+.bd-row{display:flex;flex-direction:column;gap:3px}
+.bd-top{display:flex;justify-content:space-between;font-size:15px;font-weight:600;gap:8px}
+.bd-track{height:10px;border-radius:99px;background:var(--bar-track);overflow:hidden}
+.bd-fill{height:100%;border-radius:99px;background:var(--main-bg);transition:width .65s cubic-bezier(.2,.8,.2,1)}
+.bd-fill.high{background:var(--red)}
+.bd-fill.medium{background:#e09f00}
+
+/* Chat-bubble summary message */
+.msg-bubble{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:15px 17px;border:1px solid var(--subtle-border)}
+.bubble-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-bottom:6px}
+.bubble-avatar{width:30px;height:30px;border-radius:50%;background:var(--main-bg);color:#fff;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.solution-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--subtle-border)}
+
+/* Consolation Quote */
+.quote-card{background:var(--quote-bg);border-left:5px solid var(--quote-bar);border-radius:12px;padding:14px 16px;font-style:italic;font-size:17px;line-height:1.45}
+.quote-card small{display:block;font-style:normal;font-weight:700;margin-bottom:4px;color:var(--muted)}
+
+/* Caller Phone Card */
+.phone-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.phone-num{font-size:22px;font-weight:800;letter-spacing:.03em}
+.demo-tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--yellow-soft);color:#8a6200;border:1px solid #d49b00}
+html[data-theme="dark"] .demo-tag{color:var(--yellow)}
+
+/* Status / Notice */
+.meta-line{font-size:13px;color:var(--muted);text-align:center}
+.conn-pill{font-size:13px;color:var(--muted);text-align:center}
+.conn-pill b{color:var(--green)}
+.conn-pill b.off{color:var(--red)}
+.warning-note{margin-top:8px;font-size:14px;color:var(--muted);padding-left:18px}
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 0;text-align:center}
+.spinner{width:44px;height:44px;border:5px solid var(--bar-track);border-top-color:var(--main-bg);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const API_BASE = (location.port === '8000')
+  ? location.origin
+  : (localStorage.getItem('ruko_api_base') || 'http://127.0.0.1:8000');
+
+const T = {
+  en: {
+    other:"हिन्दी",
+    themeToDark:"Dark theme",
+    themeToLight:"Light theme",
+    warn:"Beware of UPI scams",
+    help:"We are here to help protect you from UPI scams",
+    sub:"Check before you pay.",
+    slide:"Slide to start",
+    how:"How can I help you?",
+    home:"Home",
+    hero:"To receive money, you never need your UPI PIN.",
+    msg:"Check a message or link",
+    qr:"Scan a QR code",
+    call:"Someone called me",
+    paid:"I already paid",
+    phMsg:"Paste the suspicious message or link here",
+    phoneLabel:"Caller phone number (optional)",
+    phonePh:"e.g. +91 9800000001",
+    phoneHint:"Demo test numbers: 9800000001 (high), 9800000002 (medium). Pattern-based only — not live telecom data.",
+    callLabel:"What did the caller say? (optional)",
+    phCall:"e.g. He said my account will be blocked and asked for OTP",
+    check:"Check now",
+    empty:"Type or paste something first.",
+    emptyCall:"Enter the caller's number, what they said, or both.",
+    wait:"Checking safely…",
+    photo:"Take or choose a QR photo",
+    noqr:"No QR code found. Try a closer, clearer photo.",
+    red:"Stop. Do not pay.",
+    yellow:"Be careful",
+    none:"No red flags found",
+    noneNote:"This does not mean it is safe. Always stay cautious.",
+    riskMeter:"Risk level graph",
+    scoreNote:"Heuristic score (0–100), not a probability.",
+    breakdown:"Signal breakdown",
+    lowLbl:"Low",
+    medLbl:"Medium",
+    highLbl:"High",
+    callerCard:"Caller number scam rate",
+    demoSample:"Synthetic demo pattern (not live reports)",
+    rukoSays:"Ruko's message",
+    summaryHigh:"I found strong warning signs in what you shared. Please pause right now and do not send money or share codes.",
+    summaryMedium:"Some details look suspicious or need verification. Please slow down and double-check through an official channel.",
+    summaryLow:"I didn't find obvious red flags, but no automated check can guarantee safety. Please verify the receiver carefully.",
+    why:"Why this looks risky",
+    next:"Solution — what to do now",
+    quoteTitle:"A reassuring reminder",
+    again:"Check something else",
+    to:"Money goes to",
+    self:"Payee name and VPA are unverified self-declared fields from the QR. Check the name your UPI app shows.",
+    noamt:"Amount not fixed",
+    qrPay:"Scanning and entering your PIN sends money from your account.",
+    now:"Act now. Speed matters.",
+    c1930:"Call 1930",
+    report:"Open cybercrime.gov.in",
+    disclaimer:"Advisory only: Ruko cannot read your SMS, verify payee identity, intercept payments, or guarantee safety.",
+    offline:"Could not reach the backend server. Make sure the API is running at ",
+    metaCat:"Category",
+    metaMethod:"Method",
+    stepsFallback:[
+      "Call India's cyber fraud helpline 1930 as soon as possible.",
+      "Contact your bank or payment provider immediately using an official channel.",
+      "Report the incident at https://cybercrime.gov.in/.",
+      "Preserve transaction IDs, screenshots, and relevant evidence; do not share OTPs, PINs, or passwords with anyone."
+    ],
+    quoteFallback:"Please do not blame yourself. Scammers use psychological tricks — acting calmly and quickly right now gives you the best chance of recovery."
+  },
+  hi: {
+    other:"English",
+    themeToDark:"डार्क थीम",
+    themeToLight:"लाइट थीम",
+    warn:"UPI ठगी से सावधान",
+    help:"UPI ठगी से बचने में हम आपकी मदद के लिए हैं",
+    sub:"पैसे भेजने से पहले जाँचें।",
+    slide:"शुरू करने के लिए स्लाइड करें",
+    how:"मैं आपकी क्या मदद करूँ?",
+    home:"होम",
+    hero:"पैसे पाने के लिए UPI PIN कभी नहीं डालना पड़ता।",
+    msg:"मैसेज या लिंक जाँचें",
+    qr:"QR कोड स्कैन करें",
+    call:"मुझे कॉल आया था",
+    paid:"मैंने पैसे भेज दिए",
+    phMsg:"संदिग्ध मैसेज या लिंक यहाँ पेस्ट करें",
+    phoneLabel:"कॉलर का फ़ोन नंबर (वैकल्पिक)",
+    phonePh:"जैसे +91 9800000001",
+    phoneHint:"डेमो टेस्ट नंबर: 9800000001 (उच्च), 9800000002 (मध्यम)। केवल पैटर्न आधारित — लाइव टेलीकॉम डेटा नहीं।",
+    callLabel:"कॉल करने वाले ने क्या कहा? (वैकल्पिक)",
+    phCall:"जैसे उसने कहा खाता बंद हो जाएगा और OTP माँगा",
+    check:"अभी जाँचें",
+    empty:"पहले कुछ लिखें या पेस्ट करें।",
+    emptyCall:"कॉलर का नंबर, उसकी बात, या दोनों लिखें।",
+    wait:"सुरक्षित जाँच हो रही है…",
+    photo:"QR की फ़ोटो लें या चुनें",
+    noqr:"QR कोड नहीं मिला। पास से साफ़ फ़ोटो लें।",
+    red:"रुकिए। पैसे न भेजें।",
+    yellow:"सावधान रहें",
+    none:"कोई खतरे का संकेत नहीं मिला",
+    noneNote:"इसका मतलब यह नहीं कि यह सुरक्षित है। हमेशा सावधानी बरतें।",
+    riskMeter:"जोखिम स्तर ग्राफ़",
+    scoreNote:"अनुमानित स्कोर (0–100), संभावित प्रतिशत नहीं।",
+    breakdown:"संकेतों का विवरण",
+    lowLbl:"कम",
+    medLbl:"मध्यम",
+    highLbl:"उच्च",
+    callerCard:"कॉलर नंबर की स्कैम दर",
+    demoSample:"सिंथेटिक डेमो पैटर्न (वास्तविक रिपोर्ट नहीं)",
+    rukoSays:"Ruko का संदेश",
+    summaryHigh:"आपकी जानकारी में गंभीर खतरे के संकेत मिले हैं। कृपया अभी रुक जाएँ — कोई पैसा न भेजें और न ही कोई कोड बताएँ।",
+    summaryMedium:"कुछ बातें संदिग्ध दिखती हैं या पुष्टि की जरूरत है। कृपया रुककर आधिकारिक चैनल से जाँच करें।",
+    summaryLow:"कोई स्पष्ट खतरे का संकेत नहीं मिला, लेकिन कोई भी जाँच सुरक्षा की गारंटी नहीं देती। प्राप्तकर्ता का नाम ध्यान से देखें।",
+    why:"यह जोखिमभरा क्यों दिखता है",
+    next:"समाधान — अब क्या करें",
+    quoteTitle:"आपके लिए एक भरोसेमंद बात",
+    again:"कुछ और जाँचें",
+    to:"पैसे इनको जाएँगे",
+    self:"यह नाम और VPA QR बनाने वाले ने लिखा है, सत्यापित नहीं है। अपने UPI ऐप में दिखने वाला नाम जाँचें।",
+    noamt:"रकम तय नहीं है",
+    qrPay:"स्कैन करके PIN डालने पर आपके खाते से पैसे कटते हैं।",
+    now:"तुरंत करें। देर न करें।",
+    c1930:"1930 पर कॉल करें",
+    report:"cybercrime.gov.in खोलें",
+    disclaimer:"केवल सलाह के लिए: Ruko आपके SMS नहीं पढ़ सकता, पहचान सत्यापित नहीं कर सकता और पेमेंट नहीं रोक सकता।",
+    offline:"बैकएंड सर्वर से संपर्क नहीं हो सका। कृपया जाँचें कि API चल रहा है: ",
+    metaCat:"श्रेणी",
+    metaMethod:"तरीका",
+    stepsFallback:[
+      "जितनी जल्दी हो सके भारत की साइबर धोखाधड़ी हेल्पलाइन 1930 पर कॉल करें।",
+      "अपने बैंक या भुगतान ऐप के आधिकारिक चैनल के माध्यम से तुरंत संपर्क करें।",
+      "https://cybercrime.gov.in/ पर घटना की रिपोर्ट दर्ज करें।",
+      "लेन-देन आईडी, स्क्रीनशॉट और संबंधित साक्ष्य सुरक्षित रखें; किसी के साथ OTP, PIN या पासवर्ड साझा न करें।"
+    ],
+    quoteFallback:"कृपया खुद को दोष न दें। ठग मनोवैज्ञानिक चालों का उपयोग करते हैं — अभी शांत रहकर तुरंत कदम उठाना आपके पैसों की वापसी की सबसे अच्छी उम्मीद है।"
+  }
+};
+
+let lang = 'en';
+let theme = localStorage.getItem('ruko_theme') || 'light';
+let draft = '';
+let phoneDraft = '';
+let result = null;
+let emergencyData = null;
+let lastSubmission = null; // in-memory only for language re-fetch
+let busy = false;
+let errorText = '';
+let shown = '';
+
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list = (a, tag='ul') => `<${tag}>${a.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
+const big = (go, icon, label, cls='') => `<button class="big ${cls}" data-go="${go}"><i aria-hidden="true">${icon}</i><span>${label}</span></button>`;
+const route = () => location.hash.slice(1) || 'welcome';
+const riskToSign = r => r === 'high' ? 'red' : r === 'medium' ? 'yellow' : 'none';
+const riskToPill = r => r === 'high' ? 'pill-high' : r === 'medium' ? 'pill-medium' : 'pill-low';
+
+function applyTheme(next) {
+  theme = next === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('ruko_theme', theme);
+}
+applyTheme(theme);
+
+function detectPayloadType(view, text) {
+  const trimmed = text.trim();
+  if (view === 'qr') {
+    if (/^upi:\/\//i.test(trimmed)) return 'upi';
+    if (/^https?:\/\/\S+$/i.test(trimmed)) return 'link';
+    return 'text';
+  }
+  if (view === 'msg') {
+    if (/^https?:\/\/\S+$/i.test(trimmed)) return 'link';
+    return 'text';
+  }
+  return 'call';
+}
+
+async function callBackendCheck({ view, text, phone }) {
+  const type = detectPayloadType(view, text || '');
+  const body = { type, content: (text || '').trim(), language: lang };
+  if (view === 'call' && phone && phone.trim()) {
+    body.phone_number = phone.trim();
+  }
+  const res = await fetch(`${API_BASE}/check`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const detail = Array.isArray(data.detail) ? data.detail[0]?.msg : data.detail;
+    throw new Error(detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+async function loadEmergency() {
+  try {
+    const res = await fetch(`${API_BASE}/emergency-guidance?language=${lang}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    emergencyData = await res.json();
+  } catch {
+    emergencyData = null;
+  }
+  if (route() === 'paid') render();
+}
+
+function renderBarGraph(res, t) {
+  const score = Math.max(0, Math.min(100, res.risk_score || 0));
+  const L = res.risk; // high | medium | low
+  const fillCls = L === 'high' ? 'fill-high' : L === 'medium' ? 'fill-medium' : 'fill-low';
+  const lbl = L === 'high' ? t.highLbl : L === 'medium' ? t.medLbl : t.lowLbl;
+  const items = Array.isArray(res.score_breakdown) ? res.score_breakdown : [];
+
+  let breakdownHtml = '';
+  if (items.length) {
+    breakdownHtml = `<div class="breakdown"><strong>${t.breakdown}</strong>` +
+      items.map(it => {
+        const pct = Math.max(4, Math.min(100, it.weight));
+        const bCls = it.weight >= 35 ? 'high' : it.weight >= 20 ? 'medium' : '';
+        return `<div class="bd-row">
+          <div class="bd-top"><span>${esc(it.label)}</span><span>+${it.weight}</span></div>
+          <div class="bd-track"><div class="bd-fill ${bCls}" style="width:0%" data-width="${pct}%"></div></div>
+        </div>`;
+      }).join('') + `</div>`;
+  }
+
+  return `<div class="box" aria-label="${t.riskMeter}">
+    <div class="meter-head">
+      <h2>${t.riskMeter}</h2>
+      <span class="meter-pill ${riskToPill(L)}">${lbl}</span>
+    </div>
+    <div class="meter-score">${score}<span style="font-size:18px;color:var(--muted);font-weight:600"> / 100</span></div>
+    <div class="bar-track" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
+      <div class="bar-fill ${fillCls}" style="width:0%" data-width="${score}%"></div>
+    </div>
+    <div class="meter-ticks"><span>0 (${t.lowLbl})</span><span>30 (${t.medLbl})</span><span>60 (${t.highLbl})</span><span>100</span></div>
+    <small style="display:block;margin-top:6px">${t.scoreNote}</small>
+    ${breakdownHtml}
+  </div>`;
+}
+
+function renderPhoneCard(pa, t) {
+  if (!pa) return '';
+  const L = pa.risk;
+  const fillCls = L === 'high' ? 'fill-high' : L === 'medium' ? 'fill-medium' : 'fill-low';
+  const lbl = L === 'high' ? t.highLbl : L === 'medium' ? t.medLbl : t.lowLbl;
+  return `<div class="box">
+    <h2>${t.callerCard}</h2>
+    <div class="phone-row">
+      <span class="phone-num">${esc(pa.display_number)}</span>
+      <span class="meter-pill ${riskToPill(L)}">${pa.scam_rate}% • ${lbl}</span>
+    </div>
+    <div class="bar-track" role="progressbar" aria-valuenow="${pa.scam_rate}" aria-valuemin="0" aria-valuemax="100">
+      <div class="bar-fill ${fillCls}" style="width:0%" data-width="${pa.scam_rate}%"></div>
+    </div>
+    ${pa.is_demo_sample ? `<span class="demo-tag">${t.demoSample}</span>` : ''}
+    ${pa.notes && pa.notes.length ? list(pa.notes) : ''}
+    <small style="display:block;margin-top:6px">${esc(pa.disclaimer)}</small>
+  </div>`;
+}
+
+function renderUpiCard(pd, t) {
+  if (!pd) return '';
+  return `<div class="box">
+    <small>${t.to}</small>
+    <h1 style="margin:2px 0">${esc(pd.payee_name || pd.payee_vpa)}</h1>
+    <div style="color:var(--muted);font-size:15px">${esc(pd.payee_vpa || '')}</div>
+    <div class="amt">${pd.amount ? `${pd.currency === 'INR' || !pd.currency ? '₹' : esc(pd.currency) + ' '}${esc(pd.amount)}` : t.noamt}</div>
+    ${pd.transaction_note ? `<div style="margin-bottom:6px"><b>Note:</b> ${esc(pd.transaction_note)}</div>` : ''}
+    <p><b>${t.qrPay}</b></p>
+    <small>${t.self}</small>
+    ${pd.warnings && pd.warnings.length ? `<ul class="warning-note">${pd.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+
+function animateBars() {
+  requestAnimationFrame(() => {
+    app.querySelectorAll('[data-width]').forEach(el => {
+      el.style.width = el.getAttribute('data-width');
+    });
+  });
+}
+
+function render() {
+  const t = T[lang];
+  const r = route();
+  document.documentElement.lang = lang;
+
+  const themeIcon = theme === 'dark' ? '☀️' : '🌙';
+  const themeLbl = theme === 'dark' ? t.themeToLight : t.themeToDark;
+
+  let h = `<header>
+    ${r === 'home' || r === 'welcome' ? '<b>✋ Ruko</b>' : `<button data-go="home">← ${t.home}</button>`}
+    <div class="header-actions">
+      <button id="themeBtn" aria-label="${themeLbl}" title="${themeLbl}">${themeIcon}</button>
+      <button id="lang">${t.other}</button>
+    </div>
+  </header>`;
+
+  if (busy) {
+    h += `<div class="loading-wrap" role="status"><div class="spinner" aria-hidden="true"></div><h1>${t.wait}</h1></div>`;
+  } else if (r === 'welcome') {
+    h += `<div class="welcome">
+      <div class="warn">⚠️ ${t.warn}</div>
+      <div>
+        <div class="shield" aria-hidden="true">✓</div>
+        <h1>${t.help}</h1>
+        <p>${t.sub}</p>
+      </div>
+      <div class="slide">
+        <input id="slide" type="range" min="0" max="100" value="0" aria-label="${t.slide}">
+        <span aria-hidden="true">${t.slide}</span>
+      </div>
+    </div>`;
+  } else if (r === 'msg') {
+    h += `<h1>${t.msg}</h1>
+      <textarea id="text" aria-label="${t.msg}" placeholder="${t.phMsg}">${esc(draft)}</textarea>
+      <p class="err" role="alert">${esc(errorText)}</p>
+      <button class="main" id="check">${t.check}</button>`;
+  } else if (r === 'call') {
+    h += `<h1>${t.call}</h1>
+      <div>
+        <label class="field-label" for="phone">${t.phoneLabel}</label>
+        <input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="${t.phonePh}" value="${esc(phoneDraft)}">
+        <span class="field-hint">${t.phoneHint}</span>
+      </div>
+      <div>
+        <label class="field-label" for="text">${t.callLabel}</label>
+        <textarea id="text" aria-label="${t.callLabel}" placeholder="${t.phCall}">${esc(draft)}</textarea>
+      </div>
+      <p class="err" role="alert">${esc(errorText)}</p>
+      <button class="main" id="check">${t.check}</button>`;
+  } else if (r === 'qr') {
+    h += `<h1>${t.qr}</h1>
+      <label class="btn main big">📷 ${t.photo}<input id="file" type="file" accept="image/*" hidden></label>
+      <p class="err" role="alert">${esc(errorText)}</p>
+      <small>${t.qrPay}</small>`;
+  } else if (r === 'result' && result) {
+    const sign = riskToSign(result.risk);
+    const summaryText = result.risk === 'high' ? t.summaryHigh : result.risk === 'medium' ? t.summaryMedium : t.summaryLow;
+
+    h += `<div class="sign ${sign}" role="status">
+      <div class="shape" aria-hidden="true">${sign === 'none' ? '?' : '!'}</div>
+      <b>${t[sign]}</b>
+      ${sign === 'none' ? `<p style="margin-top:4px">${t.noneNote}</p>` : ''}
+    </div>`;
+
+    h += renderBarGraph(result, t);
+    if (result.phone_analysis) h += renderPhoneCard(result.phone_analysis, t);
+    if (result.payment_details) h += renderUpiCard(result.payment_details, t);
+
+    h += `<div class="msg-bubble">
+      <div class="bubble-head"><span class="bubble-avatar" aria-hidden="true">✋</span><span>${t.rukoSays}</span></div>
+      <p>${summaryText}</p>
+      ${result.reasons && result.reasons.length ? `<div class="solution-box"><b>${t.why}</b>${list(result.reasons)}</div>` : ''}
+      ${result.actions && result.actions.length ? `<div class="solution-box"><b>${t.next}</b>${list(result.actions, 'ol')}</div>` : ''}
+    </div>`;
+
+    if (result.consolation_quote) {
+      h += `<div class="quote-card"><small>💛 ${t.quoteTitle}</small>“${esc(result.consolation_quote)}”</div>`;
+    }
+
+    h += `<div class="meta-line">${t.metaCat}: <code>${esc(result.scam_type)}</code> • ${t.metaMethod}: <code>${esc(result.analysis_method)}</code></div>`;
+    h += `${big('paid', '🆘', t.paid, 'alert')}<button data-go="home">${t.again}</button>`;
+  } else if (r === 'paid') {
+    const steps = (emergencyData && emergencyData.steps) ? emergencyData.steps : t.stepsFallback;
+    const quote = (emergencyData && emergencyData.consolation_quote) ? emergencyData.consolation_quote : t.quoteFallback;
+    const disclaimer = (emergencyData && emergencyData.disclaimer) ? emergencyData.disclaimer : t.disclaimer;
+    h += `<h1>${t.now}</h1>
+      <a class="btn alert big" href="tel:1930"><i aria-hidden="true">📞</i><span>${t.c1930}</span></a>
+      <div class="box">${list(steps, 'ol')}</div>
+      <div class="quote-card"><small>💛 ${t.quoteTitle}</small>“${esc(quote)}”</div>
+      <a class="btn" href="https://cybercrime.gov.in" target="_blank" rel="noopener">${t.report}</a>
+      <small>${esc(disclaimer)}</small>`;
+  } else {
+    h += `<h1>${t.how}</h1>
+      <div class="tiles">
+        ${big('msg', '💬', t.msg, 'main')}
+        ${big('qr', '🔳', t.qr)}
+        ${big('call', '📞', t.call)}
+        ${big('paid', '🆘', t.paid, 'alert')}
+      </div>
+      <p class="box"><b>${t.hero}</b></p>
+      <small>${t.disclaimer}</small>`;
+  }
+
+  app.innerHTML = h;
+  app.classList.remove('enter');
+  if (r !== shown) {
+    void app.offsetWidth;
+    app.classList.add('enter');
+    shown = r;
+  }
+  if (r === 'result' && result) animateBars();
+}
+
+async function runCheck(view, text, phone='') {
+  busy = true;
+  errorText = '';
+  lastSubmission = { view, text, phone };
+  render();
+  try {
+    result = await callBackendCheck({ view, text, phone });
+    busy = false;
+    if (route() !== 'result') location.hash = 'result';
+    else render();
+  } catch (err) {
+    busy = false;
+    const msg = err && err.message ? err.message : '';
+    errorText = /failed to fetch|networkerror/i.test(msg)
+      ? `${T[lang].offline}${API_BASE}`
+      : (msg || `${T[lang].offline}${API_BASE}`);
+    render();
+  }
+}
+
+function readQR(file) {
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * k;
+    c.height = img.height * k;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height);
+    const code = window.jsQR && jsQR(d.data, d.width, d.height);
+    URL.revokeObjectURL(img.src);
+    if (!code) {
+      errorText = T[lang].noqr;
+      return render();
+    }
+    runCheck('qr', code.data, '');
+  };
+  img.onerror = () => {
+    errorText = T[lang].noqr;
+    render();
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'themeBtn') {
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+    render();
+  } else if (b.id === 'lang') {
+    lang = lang === 'en' ? 'hi' : 'en';
+    if (route() === 'result' && lastSubmission) {
+      runCheck(lastSubmission.view, lastSubmission.text, lastSubmission.phone);
+    } else if (route() === 'paid') {
+      loadEmergency();
+      render();
+    } else {
+      render();
+    }
+  } else if (b.id === 'check') {
+    const r = route();
+    if (r === 'call') {
+      if (!draft.trim() && !phoneDraft.trim()) {
+        errorText = T[lang].emptyCall;
+        return render();
+      }
+      runCheck('call', draft, phoneDraft);
+    } else {
+      if (!draft.trim()) {
+        errorText = T[lang].empty;
+        return render();
+      }
+      runCheck(r, draft, '');
+    }
+  } else if (b.dataset.go) {
+    if (b.dataset.go !== 'paid') {
+      draft = '';
+      phoneDraft = '';
+      errorText = '';
+    }
+    const go = () => { location.hash = b.dataset.go; };
+    if (b.closest('.tiles')) {
+      b.classList.add('picked');
+      setTimeout(go, 180);
+    } else {
+      go();
+    }
+  }
+});
+
+app.addEventListener('change', e => {
+  if (e.target.id === 'slide') {
+    if (Number(e.target.value) > 75) location.hash = 'home';
+    else e.target.value = 0;
+  } else if (e.target.id === 'file' && e.target.files[0]) {
+    errorText = '';
+    readQR(e.target.files[0]);
+  }
+});
+
+app.addEventListener('input', e => {
+  if (e.target.id === 'slide') {
+    e.target.nextElementSibling.style.opacity = String(Math.max(0, 1 - e.target.value / 60));
+  } else if (e.target.id === 'text') {
+    draft = e.target.value;
+  } else if (e.target.id === 'phone') {
+    phoneDraft = e.target.value;
+  }
+});
+
+addEventListener('hashchange', () => {
+  errorText = '';
+  if (route() === 'paid') loadEmergency();
+  render();
+  scrollTo(0, 0);
+});
+
+if (route() === 'paid') loadEmergency();
+render();
+</script>
+</body>
+</html>

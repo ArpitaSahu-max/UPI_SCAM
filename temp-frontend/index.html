@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPI Scam-Warning Companion (Temp Test UI)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --high: #ef4444;
+      --medium: #f59e0b;
+      --low: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 24px; background: var(--bg); color: var(--text);
+      display: flex; justify-content: center;
+    }
+    .container { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    select, textarea, button {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.95rem;
+    }
+    textarea { width: 100%; min-height: 100px; resize: vertical; }
+    button {
+      cursor: pointer; background: var(--accent); color: #0f172a;
+      font-weight: 600; border: none;
+    }
+    button.secondary {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      font-weight: 500; font-size: 0.82rem; padding: 6px 10px;
+    }
+    button.danger { background: var(--high); color: white; }
+    .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-weight: 700; font-size: 0.8rem; text-transform: uppercase;
+    }
+    .badge.high { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid var(--high); }
+    .badge.medium { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid var(--medium); }
+    .badge.low { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid var(--low); }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    pre {
+      background: #0f172a; padding: 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 0.85rem; border: 1px solid var(--border);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>UPI Scam-Warning Companion</h1>
+      <p class="sub">Temporary test UI connected to <code>http://127.0.0.1:8000</code> (Advisory only — does not intercept payments).</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <select id="inputType">
+          <option value="text">Text / SMS / Chat</option>
+          <option value="link">URL / Link</option>
+          <option value="upi">UPI Payment URI</option>
+        </select>
+        <select id="language">
+          <option value="en">English (en)</option>
+          <option value="hi">Hindi (hi)</option>
+        </select>
+      </div>
+
+      <div class="examples">
+        <button class="secondary" onclick="fillExample('text', 'Enter your UPI PIN to receive cashback')">UPI PIN Cashback</button>
+        <button class="secondary" onclick="fillExample('text', 'Your account will be blocked today; update KYC immediately')">Fake KYC Threat</button>
+        <button class="secondary" onclick="fillExample('text', 'Never share your OTP or UPI PIN with anyone')">Safety Warning</button>
+        <button class="secondary" onclick="fillExample('text', 'Cashback lene ke liye UPI PIN dalo')">Hinglish</button>
+        <button class="secondary" onclick="fillExample('link', 'http://bit.ly/claim-upi-reward')">Shortened Link</button>
+        <button class="secondary" onclick="fillExample('upi', 'upi://pay?pa=merchant@upi&pn=ABC%20Store&am=500&cu=INR&tn=Order')">UPI URI</button>
+      </div>
+
+      <textarea id="content" placeholder="Paste suspicious message, URL, or upi://pay?... URI here..."></textarea>
+
+      <div class="row" style="margin-top: 12px; margin-bottom: 0;">
+        <button onclick="runCheck()">Check Before You Pay</button>
+        <button class="danger" onclick="loadEmergency()">I Already Paid (Emergency)</button>
+      </div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <div class="row" style="align-items: center; justify-content: space-between;">
+        <div>
+          <span id="riskBadge" class="badge">LOW</span>
+          <strong style="margin-left: 8px;">Score: <span id="riskScore">0</span>/100</strong>
+        </div>
+        <span style="color: var(--muted); font-size: 0.85rem;">
+          Category: <code id="scamType">unknown</code> | Method: <code id="analysisMethod">rules</code>
+        </span>
+      </div>
+
+      <h3>Reasons</h3>
+      <ul id="reasonsList"></ul>
+
+      <h3>Recommended Actions</h3>
+      <ul id="actionsList"></ul>
+
+      <div id="upiSection" class="hidden">
+        <h3>Parsed UPI Payment Details (Unverified)</h3>
+        <pre id="upiDetails"></pre>
+      </div>
+    </div>
+
+    <div id="emergencyCard" class="card hidden">
+      <h2 id="emTitle" style="margin-top: 0;"></h2>
+      <ul id="emSteps"></ul>
+      <p id="emDisclaimer" class="sub" style="margin-top: 12px;"></p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    function fillExample(type, text) {
+      document.getElementById("inputType").value = type;
+      document.getElementById("content").value = text;
+    }
+
+    async function runCheck() {
+      const type = document.getElementById("inputType").value;
+      const language = document.getElementById("language").value;
+      const content = document.getElementById("content").value;
+
+      const res = await fetch(`${API_BASE}/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, content, language })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.detail ? JSON.stringify(data.detail) : "Request failed");
+        return;
+      }
+
+      const card = document.getElementById("resultCard");
+      card.classList.remove("hidden");
+
+      const badge = document.getElementById("riskBadge");
+      badge.textContent = data.risk;
+      badge.className = `badge ${data.risk}`;
+
+      document.getElementById("riskScore").textContent = data.risk_score;
+      document.getElementById("scamType").textContent = data.scam_type;
+      document.getElementById("analysisMethod").textContent = data.analysis_method;
+
+      const renderList = (elId, items) => {
+        const ul = document.getElementById(elId);
+        ul.textContent = "";
+        items.forEach(text => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          ul.appendChild(li);
+        });
+      };
+
+      renderList("reasonsList", data.reasons);
+      renderList("actionsList", data.actions);
+
+      const upiSection = document.getElementById("upiSection");
+      if (data.payment_details) {
+        upiSection.classList.remove("hidden");
+        document.getElementById("upiDetails").textContent = JSON.stringify(data.payment_details, null, 2);
+      } else {
+        upiSection.classList.add("hidden");
+      }
+    }
+
+    async function loadEmergency() {
+      const language = document.getElementById("language").value;
+      const res = await fetch(`${API_BASE}/emergency-guidance?language=${language}`);
+      const data = await res.json();
+
+      const card = document.getElementById("emergencyCard");
+      card.classList.remove("hidden");
+      document.getElementById("emTitle").textContent = data.title;
+      const ul = document.getElementById("emSteps");
+      ul.textContent = "";
+      data.steps.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      document.getElementById("emDisclaimer").textContent = data.disclaimer;
+    }
+  </script>
+</body>
+</html>
