@@ -46,8 +46,8 @@ def create_app() -> FastAPI:
                     content={"detail": "Request payload too large."},
                 )
 
-        # 2. Sliding-window rate limiting per client IP (skip /health)
-        if request.url.path != "/health":
+        # 2. Sliding-window rate limiting per client IP (skip health checks)
+        if request.url.path not in ("/health", "/api/health"):
             client_ip = request.client.host if request.client else "unknown"
             now = time.monotonic()
             window_start = now - 60.0

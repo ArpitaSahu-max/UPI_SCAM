@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const isLocalHost =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (isLocalHost ? "http://127.0.0.1:8000" : "/api")
+).replace(/\/$/, "");
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const css = `
